@@ -6900,6 +6900,232 @@ pipelines:
             - *print_labview_logs_task
             - *create_crash_dump_dir_task
     - *git_tag_stage
+  Measurement-Manager.lvlibp:
+    group: PPLs
+    parameters:
+      PPL_Name: Measurement Manager.lvlibp
+      PPL_LIB_PATH: Chakraborty_MeasurementManager/Measurement Manager.lvlib
+      GIT_DIR: Chakraborty_MeasurementManager
+      LV_VERSION: '2019'
+      Dependency_PPL_Names: '"Actor Framework.lvlibp" "AF_Messages-PPL.lvlibp" "OIST_Error.lvlibp"'
+    materials:
+      builder: *builder_material
+      Chakraborty_MeasurementManager:
+        git: git@github.com:oist/Chakraborty_MeasurementManager
+        destination: Chakraborty_MeasurementManager
+        auto_update: false
+        shallow_clone: false
+      Actor-Framework.lvlibp_pipelineMaterial:
+        pipeline: Actor-Framework.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+      AF_Messages-PPL.lvlibp_pipelineMaterial:
+        pipeline: AF_Messages-PPL.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+      OIST_Error.lvlibp_pipelineMaterial:
+        pipeline: OIST_Error.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+    stages:
+    - build_ppls:
+        fetch_materials: 'yes'
+        clean_workspace: 'yes'
+        approval: manual
+        jobs:
+          Windows_32_Release:
+            <<: *job_base_2019_Windows_32_Release
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Measurement-Manager_Windows_32_Release_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_Windows_32_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_Windows_32_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_Windows_32_Release_nipkg
+            - *mklink_task_Windows_32_Release
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+          Windows_32_Debug:
+            <<: *job_base_2019_Windows_32_Debug
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Measurement-Manager_Windows_32_Debug_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_Windows_32_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_Windows_32_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_Windows_32_Debug_nipkg
+            - *mklink_task_Windows_32_Debug
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+          Windows_64_Release:
+            <<: *job_base_2019_Windows_64_Release
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Measurement-Manager_Windows_64_Release_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_Windows_64_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_Windows_64_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_Windows_64_Release_nipkg
+            - *mklink_task_Windows_64_Release
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+          Windows_64_Debug:
+            <<: *job_base_2019_Windows_64_Debug
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Measurement-Manager_Windows_64_Debug_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_Windows_64_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_Windows_64_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_Windows_64_Debug_nipkg
+            - *mklink_task_Windows_64_Debug
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+          cRIO_Release:
+            <<: *job_base_2019_cRIO_Release
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Measurement-Manager_cRIO_Release_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_cRIO_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_cRIO_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_cRIO_Release_nipkg
+            - *mklink_task_cRIO_Release
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+          cRIO_Debug:
+            <<: *job_base_2019_cRIO_Debug
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Measurement-Manager_cRIO_Debug_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_cRIO_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_cRIO_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_cRIO_Debug_nipkg
+            - *mklink_task_cRIO_Debug
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+    - *git_tag_stage
   Measurement-Results.lvlibp:
     group: PPLs
     parameters:
