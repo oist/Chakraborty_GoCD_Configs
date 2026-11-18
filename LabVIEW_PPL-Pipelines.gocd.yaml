@@ -3018,6 +3018,400 @@ pipelines:
             - *print_labview_logs_task
             - *create_crash_dump_dir_task
     - *git_tag_stage
+  Experiment-Controller.lvlibp:
+    group: PPLs
+    parameters:
+      PPL_Name: Experiment Controller.lvlibp
+      PPL_LIB_PATH: Chakraborty_ExperimentController/Experiment Controller.lvlib
+      GIT_DIR: Chakraborty_ExperimentController
+      LV_VERSION: '2019'
+      Dependency_PPL_Names: '"OIST_Error.lvlibp" "Actor Framework.lvlibp" "AF_Messages-PPL.lvlibp" "Countdown Actor.lvlibp" "Measurement Manager.lvlibp" "Measurement Results.lvlibp" "PopoutPanel.lvlibp" "Experiment Settings.lvlibp" "Step Scheduler.lvlibp"'
+    materials:
+      builder: *builder_material
+      Chakraborty_ExperimentController:
+        git: git@github.com:oist/Chakraborty_ExperimentController
+        destination: Chakraborty_ExperimentController
+        auto_update: false
+        shallow_clone: false
+      OIST_Error.lvlibp_pipelineMaterial:
+        pipeline: OIST_Error.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+      Actor-Framework.lvlibp_pipelineMaterial:
+        pipeline: Actor-Framework.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+      AF_Messages-PPL.lvlibp_pipelineMaterial:
+        pipeline: AF_Messages-PPL.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+      Countdown-Actor.lvlibp_pipelineMaterial:
+        pipeline: Countdown-Actor.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+      Measurement-Manager.lvlibp_pipelineMaterial:
+        pipeline: Measurement-Manager.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+      Measurement-Results.lvlibp_pipelineMaterial:
+        pipeline: Measurement-Results.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+      PopoutPanel.lvlibp_pipelineMaterial:
+        pipeline: PopoutPanel.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+      Experiment-Settings.lvlibp_pipelineMaterial:
+        pipeline: Experiment-Settings.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+      Step-Scheduler.lvlibp_pipelineMaterial:
+        pipeline: Step-Scheduler.lvlibp
+        stage: build_ppls
+        ignore_for_scheduling: false
+    stages:
+    - build_ppls:
+        fetch_materials: 'yes'
+        clean_workspace: 'yes'
+        approval: manual
+        jobs:
+          Windows_32_Release:
+            <<: *job_base_2019_Windows_32_Release
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Experiment-Controller_Windows_32_Release_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_Windows_32_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_Windows_32_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_Windows_32_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: Countdown-Actor.lvlibp
+                artifact_id: Countdown-Actor_Windows_32_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: Measurement-Manager.lvlibp
+                artifact_id: Measurement-Manager_Windows_32_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: Measurement-Results.lvlibp
+                artifact_id: Measurement-Results_Windows_32_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: PopoutPanel.lvlibp
+                artifact_id: PopoutPanel_Windows_32_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: Experiment-Settings.lvlibp
+                artifact_id: Experiment-Settings_Windows_32_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Release
+                pipeline: Step-Scheduler.lvlibp
+                artifact_id: Step-Scheduler_Windows_32_Release_nipkg
+            - *mklink_task_Windows_32_Release
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+          Windows_32_Debug:
+            <<: *job_base_2019_Windows_32_Debug
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Experiment-Controller_Windows_32_Debug_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_Windows_32_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_Windows_32_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_Windows_32_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: Countdown-Actor.lvlibp
+                artifact_id: Countdown-Actor_Windows_32_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: Measurement-Manager.lvlibp
+                artifact_id: Measurement-Manager_Windows_32_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: Measurement-Results.lvlibp
+                artifact_id: Measurement-Results_Windows_32_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: PopoutPanel.lvlibp
+                artifact_id: PopoutPanel_Windows_32_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: Experiment-Settings.lvlibp
+                artifact_id: Experiment-Settings_Windows_32_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_32_Debug
+                pipeline: Step-Scheduler.lvlibp
+                artifact_id: Step-Scheduler_Windows_32_Debug_nipkg
+            - *mklink_task_Windows_32_Debug
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+          Windows_64_Release:
+            <<: *job_base_2019_Windows_64_Release
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Experiment-Controller_Windows_64_Release_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_Windows_64_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_Windows_64_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_Windows_64_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: Countdown-Actor.lvlibp
+                artifact_id: Countdown-Actor_Windows_64_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: Measurement-Manager.lvlibp
+                artifact_id: Measurement-Manager_Windows_64_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: Measurement-Results.lvlibp
+                artifact_id: Measurement-Results_Windows_64_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: PopoutPanel.lvlibp
+                artifact_id: PopoutPanel_Windows_64_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: Experiment-Settings.lvlibp
+                artifact_id: Experiment-Settings_Windows_64_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Release
+                pipeline: Step-Scheduler.lvlibp
+                artifact_id: Step-Scheduler_Windows_64_Release_nipkg
+            - *mklink_task_Windows_64_Release
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+          Windows_64_Debug:
+            <<: *job_base_2019_Windows_64_Debug
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Experiment-Controller_Windows_64_Debug_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_Windows_64_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_Windows_64_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_Windows_64_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: Countdown-Actor.lvlibp
+                artifact_id: Countdown-Actor_Windows_64_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: Measurement-Manager.lvlibp
+                artifact_id: Measurement-Manager_Windows_64_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: Measurement-Results.lvlibp
+                artifact_id: Measurement-Results_Windows_64_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: PopoutPanel.lvlibp
+                artifact_id: PopoutPanel_Windows_64_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: Experiment-Settings.lvlibp
+                artifact_id: Experiment-Settings_Windows_64_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_Windows_64_Debug
+                pipeline: Step-Scheduler.lvlibp
+                artifact_id: Step-Scheduler_Windows_64_Debug_nipkg
+            - *mklink_task_Windows_64_Debug
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+          cRIO_Release:
+            <<: *job_base_2019_cRIO_Release
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Experiment-Controller_cRIO_Release_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_cRIO_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_cRIO_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_cRIO_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: Countdown-Actor.lvlibp
+                artifact_id: Countdown-Actor_cRIO_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: Measurement-Manager.lvlibp
+                artifact_id: Measurement-Manager_cRIO_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: Measurement-Results.lvlibp
+                artifact_id: Measurement-Results_cRIO_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: PopoutPanel.lvlibp
+                artifact_id: PopoutPanel_cRIO_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: Experiment-Settings.lvlibp
+                artifact_id: Experiment-Settings_cRIO_Release_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Release
+                pipeline: Step-Scheduler.lvlibp
+                artifact_id: Step-Scheduler_cRIO_Release_nipkg
+            - *mklink_task_cRIO_Release
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+          cRIO_Debug:
+            <<: *job_base_2019_cRIO_Debug
+            artifacts:
+            - *ppl_build_artifact
+            - *nipkg_build_artifact
+            - *crash_dumps_artifact
+            - external:
+                id: Experiment-Controller_cRIO_Debug_nipkg
+                store_id: cicwin
+                configuration: *nipkg_store_configuration
+            tasks:
+            - *fetch_builder_task
+            - *expand_builder_task
+            - *create_ppl_dir_task
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: OIST_Error.lvlibp
+                artifact_id: OIST_Error_cRIO_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: Actor-Framework.lvlibp
+                artifact_id: Actor-Framework_cRIO_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: AF_Messages-PPL.lvlibp
+                artifact_id: AF_Messages-PPL_cRIO_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: Countdown-Actor.lvlibp
+                artifact_id: Countdown-Actor_cRIO_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: Measurement-Manager.lvlibp
+                artifact_id: Measurement-Manager_cRIO_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: Measurement-Results.lvlibp
+                artifact_id: Measurement-Results_cRIO_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: PopoutPanel.lvlibp
+                artifact_id: PopoutPanel_cRIO_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: Experiment-Settings.lvlibp
+                artifact_id: Experiment-Settings_cRIO_Debug_nipkg
+            - fetch:
+                <<: *fetch_ppl_base_cRIO_Debug
+                pipeline: Step-Scheduler.lvlibp
+                artifact_id: Step-Scheduler_cRIO_Debug_nipkg
+            - *mklink_task_cRIO_Debug
+            - *ls_current_dir_task
+            - *ls_task
+            - *gcli_build_task
+            - *print_labview_logs_task
+            - *create_crash_dump_dir_task
+    - *git_tag_stage
   Experiment-Settings.lvlibp:
     group: PPLs
     parameters:

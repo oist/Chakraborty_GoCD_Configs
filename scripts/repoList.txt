@@ -64,6 +64,7 @@ Status+Reporting_REPO := oist/Chakraborty_StatusReporting
 Acquisition+Objects_REPO := oist/Chakraborty_AcquisitionObjects
 Experiment+Settings_REPO := oist/Chakraborty_ExperimentSettings
 Measurement+Manager_REPO := oist/Chakraborty_MeasurementManager
+Experiment+Controller_REPO := oist/Chakraborty_ExperimentController
 
 # Change these:
 # Name of MeasurementActor repo?
