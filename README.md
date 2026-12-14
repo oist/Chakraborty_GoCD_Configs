@@ -73,6 +73,9 @@ It requires:
 - the secrets `labview_serial_number`, `registry_user`, `registry_password` (an account allowed to push) and
   `gocd_api_token` (a user allowed to edit elastic agent profiles) in `secrets.json`.
 
+Serial numbers for particular LabVIEW versions or modules can be added to the `build_push` job as
+`LABVIEW_SERIAL_<year>` or `LABVIEW_SERIAL_<year>_<product>` environment variables (see the comments in the YAML file).
+
 ## Adding a GoCD Config Repository
 
 Configuration repositories can be added via the web interface to a GoCD server via the

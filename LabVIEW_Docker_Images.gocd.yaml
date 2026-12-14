@@ -44,6 +44,8 @@ pipelines:
             - docker-windows
             environment_variables:
               LABVIEW_SERIAL_NUMBER: '{{SECRET:[secrets.json][labview_serial_number]}}'
+              LABVIEW_SERIAL_2019: '{{SECRET:[secrets.json][labview_serial_2019]}}'
+              LABVIEW_SERIAL_2021: '{{SECRET:[secrets.json][labview_serial_2021]}}'
               REGISTRY_USER: '{{SECRET:[secrets.json][registry_user]}}'
               REGISTRY_PASSWORD: '{{SECRET:[secrets.json][registry_password]}}'
             tasks:
