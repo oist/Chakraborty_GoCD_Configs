@@ -59,6 +59,20 @@ After carrying out some "ls"-like steps to aid in debugging and provide some
 reassurance in the build logs of a correct initial setup, the core `G-CLI` build
 task is carried out using the code acquired via the zip file in the first tasks.
 
+### Docker image pipeline
+
+`LabVIEW_Docker_Images.gocd.yaml` builds the Docker images used by the elastic profiles, using the scripts in
+[oist/LabVIEW_Dockerfiles](https://github.com/oist/LabVIEW_Dockerfiles), and pushes them to the private registry.
+It runs both periodically (for Microsoft updates) and when the Dockerfiles or scripts change.
+The `switch_profiles` stage, after manual approval, points the elastic profiles at the new tag. Its artifact
+`profiles/profiles_before.json` records the previous images, for `Switch-ElasticProfiles.ps1 -RestorePath`.
+
+It requires:
+- a static agent on the Windows Docker host with the `docker-windows` resource, whose account can use the Windows
+  Docker engine (`DOCKER_HOST` is set by the pipeline), with PowerShell 7 (`pwsh`) installed;
+- the secrets `labview_serial_number`, `registry_user`, `registry_password` (an account allowed to push) and
+  `gocd_api_token` (a user allowed to edit elastic agent profiles) in `secrets.json`.
+
 ## Adding a GoCD Config Repository
 
 Configuration repositories can be added via the web interface to a GoCD server via the
