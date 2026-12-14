@@ -14,7 +14,10 @@ from Constants import (
     create_crash_dump_dir_task,
     fetch_ppl_configuration,
     builderMaterial,
+    defaultLabVIEWVersion,
+    is64Bit,
     labviewDir,
+    labviewVersions,
     profileId,
     Target,
     targetPathEnds,
@@ -125,13 +128,12 @@ nipkgConfigOptions = {"options": {"PackagePath": "NIPKGs/*.nipkg"}}
 environmentVariables = {}
 for target in Target.__members__:
     targetT = Target[target]
-    is64Bit = targetT in [Target.Windows_64_Debug, Target.Windows_64_Release]
     environmentVariables[targetT] = {
         "TARGET_NAME": target,
         "BUILD_TYPE": "BUILD",  # Probably set this elsewhere
         "TARGET_SYSTEM": "Windows" if targetT.value < 4 else "cRIO",
         "IS_DEBUG_BUILD": targetT.value % 2,
-        "BITNESS_FLAG": "--x64 -v" if is64Bit else "-v",
+        "BITNESS_FLAG": "--x64 -v" if is64Bit(targetT) else "-v",
         "RELEASE_NOTES": "",
     }
 
@@ -294,7 +296,7 @@ class PipelineDefinition(yaml.YAMLObject):
         self.vipkgUrls = values.get("vipkgUrls")
 
     def labviewVersion(self):
-        return self.minVersion if self.minVersion != None else "2019"
+        return self.minVersion if self.minVersion != None else defaultLabVIEWVersion
 
     def buildData(self, dumper):
         materials = {"builder": builderMaterial} | generateMaterials(
@@ -397,48 +399,41 @@ def buildYamlObject(pipelineDictionary):
     return full_yaml_object
 
 
-def findNonDefaultLVPipelines(pipelineDictionary, defaultVersion):
-    def myfilter(item):
-        return item[1].minVersion != None and item[1].minVersion != defaultVersion
-
-    return dict(filter(myfilter, pipelineDictionary.items())).keys()
-
-
 def updateMinimumVersions(pipelineDictionary):
-    # This code only works for 2 versions. With multiple non-default versions, needs more care
-    nonDefaultPipelineNames = findNonDefaultLVPipelines(pipelineDictionary, "2019")
-    if len(nonDefaultPipelineNames) == 0:
-        return pipelineDictionary
-    pipelinesToUpdate = set(nonDefaultPipelineNames)
-    newElements = []
+    """Set the LabVIEW version each pipeline builds in, given the versions of its dependencies.
 
-    def dependsOnElems(dependenciesToInclude):
-        def innerFilter(item):
-            itemDependencies = item[1].dependencies
-            if itemDependencies == None:
-                return False
-            return (
-                set(itemDependencies) & set(dependenciesToInclude)
-                and item[0] not in dependenciesToInclude
+    A PPL is built in one specific LabVIEW version, and can be loaded by that version or a newer one.
+    Each pipeline therefore builds in the newest of its own version and its dependencies' versions.
+    Versions are ordered by their position in labviewVersions. Updates the pipelines in place.
+    """
+    resolved = {}
+
+    def resolve(name, chain):
+        if name in resolved:
+            return resolved[name]
+        if name in chain:
+            raise RuntimeError(
+                "Circular PPL dependency: " + " -> ".join(chain + [name])
             )
+        pipeline = pipelineDictionary[name]
+        version = pipeline.labviewVersion()
+        for dependency in pipeline.dependencies or []:
+            # A dependency without a pipeline here cannot raise the version
+            if dependency in pipelineDictionary:
+                version = max(
+                    version,
+                    resolve(dependency, chain + [name]),
+                    key=labviewVersions.index,
+                )
+        resolved[name] = version
+        return version
 
-        return innerFilter
-
-    while True:
-        newElements = dict(
-            filter(dependsOnElems(pipelinesToUpdate), pipelineDictionary.items())
-        ).keys()
-        pipelinesToUpdate.update(newElements)
-        if len(newElements) == 0:
-            break
-    print("Updating target LabVIEW versions for " + str(pipelinesToUpdate))
-
-    def updateVers(name, pipeline):
-        if name in pipelinesToUpdate:
-            pipeline.minVersion = "2021"
-        return pipeline
-
-    # Seems like the comprehension here forces the function to iterate over the items
-    # Calling the function without creating the dictionary leaves it unexecuted
-    newDict = {k: updateVers(k, v) for k, v in pipelineDictionary.items()}
-    return newDict
+    raised = {}
+    for name, pipeline in pipelineDictionary.items():
+        version = resolve(name, [])
+        if version != pipeline.labviewVersion():
+            pipeline.minVersion = version
+            raised[name] = version
+    if raised:
+        print("Moved up to the LabVIEW version of a dependency: " + str(raised))
+    return pipelineDictionary

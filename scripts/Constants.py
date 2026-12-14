@@ -41,43 +41,37 @@ targetPathEnds = {
     "cRIO_Debug": "cRIO-9045\\Debug_32\\home\\lvuser\\natinst\\bin",
 }
 
-profileId = {
-    "2019": {
-        Target.Windows_32_Debug: "labview_2019_x86",
-        Target.Windows_32_Release: "labview_2019_x86",
-        Target.Windows_64_Debug: "labview_2019_x64",
-        Target.Windows_64_Release: "labview_2019_x64",
-        Target.cRIO_Debug: "labview_2019_x86_crio",
-        Target.cRIO_Release: "labview_2019_x86_crio",
-    },
-    "2021": {
-        Target.Windows_32_Debug: "labview_2021_x86",
-        Target.Windows_32_Release: "labview_2021_x86",
-        Target.Windows_64_Debug: "labview_2021_x64",
-        Target.Windows_64_Release: "labview_2021_x64",
-        Target.cRIO_Debug: "labview_2021_x86_crio",
-        Target.cRIO_Release: "labview_2021_x86_crio",
-    },
-}
+def is64Bit(target):
+    return target in (Target.Windows_64_Release, Target.Windows_64_Debug)
 
-labviewDir = {
-    "2019": {
-        Target.Windows_32_Debug: "C:\\Program Files (x86)\\National Instruments\\LabVIEW 2019",
-        Target.Windows_32_Release: "C:\\Program Files (x86)\\National Instruments\\LabVIEW 2019",
-        Target.Windows_64_Debug: "C:\\Program Files\\National Instruments\\LabVIEW 2019",
-        Target.Windows_64_Release: "C:\\Program Files\\National Instruments\\LabVIEW 2019",
-        Target.cRIO_Debug: "C:\\Program Files (x86)\\National Instruments\\LabVIEW 2019",
-        Target.cRIO_Release: "C:\\Program Files (x86)\\National Instruments\\LabVIEW 2019",
-    },
-    "2021": {
-        Target.Windows_32_Debug: "C:\\Program Files (x86)\\National Instruments\\LabVIEW 2021",
-        Target.Windows_32_Release: "C:\\Program Files (x86)\\National Instruments\\LabVIEW 2021",
-        Target.Windows_64_Debug: "C:\\Program Files\\National Instruments\\LabVIEW 2021",
-        Target.Windows_64_Release: "C:\\Program Files\\National Instruments\\LabVIEW 2021",
-        Target.cRIO_Debug: "C:\\Program Files (x86)\\National Instruments\\LabVIEW 2021",
-        Target.cRIO_Release: "C:\\Program Files (x86)\\National Instruments\\LabVIEW 2021",
-    },
-}
+
+def isCRIO(target):
+    return target in (Target.cRIO_Release, Target.cRIO_Debug)
+
+
+# LabVIEW versions that can be built, oldest first.
+# A library selects one with a '<library name>.min_lv_version' file containing the version string;
+# libraries without that file use defaultLabVIEWVersion.
+# Adding a version here requires GoCD elastic profiles named as in elasticProfileId (and images for them).
+labviewVersions = ["2019", "2021"]
+defaultLabVIEWVersion = "2019"
+
+
+def elasticProfileId(lv_version, target):
+    # The cRIO image is 32-bit
+    bitness = "x64" if is64Bit(target) else "x86"
+    suffix = "_crio" if isCRIO(target) else ""
+    return f"labview_{lv_version}_{bitness}{suffix}"
+
+
+def labviewInstallDir(lv_version, target):
+    programFiles = "C:\\Program Files" if is64Bit(target) else "C:\\Program Files (x86)"
+    return f"{programFiles}\\National Instruments\\LabVIEW {lv_version}"
+
+
+# Lookup tables: profileId[lv_version][target], labviewDir[lv_version][target]
+profileId = {v: {t: elasticProfileId(v, t) for t in Target} for v in labviewVersions}
+labviewDir = {v: {t: labviewInstallDir(v, t) for t in Target} for v in labviewVersions}
 
 # -- Configuration for the NIPKG Fetch Artifact step -- #
 # DownloadOrInstall

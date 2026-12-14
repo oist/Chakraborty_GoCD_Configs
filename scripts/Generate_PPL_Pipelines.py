@@ -6,6 +6,7 @@ from pathlib import Path
 import time
 import yaml
 
+from Constants import labviewVersions
 from GitTools import cloneRepo
 from FileUtils import find_file, pushd, directoryFromGitRepo
 from YamlGenerator import (
@@ -76,9 +77,6 @@ def generateEntryDictionary(
     }
 
 
-allowedVersionStrings = ["2019", "2021"]
-
-
 def handleUrl(gitUrl, libNames, baseDir):
     outputDir = directoryFromGitRepo(gitUrl, baseDir)
     gitDir = directoryFromGitRepo(gitUrl, None)
@@ -98,13 +96,16 @@ def handleUrl(gitUrl, libNames, baseDir):
         PPL_Name = libName + "p"
         minLabVIEWVersion = None
         if minVerPath != None:
-            f = open(minVerPath, "r")
-            content = f.read()
-            f.close()
-            if content in allowedVersionStrings:
+            with open(minVerPath, "r") as f:
+                # Strip whitespace, so that a trailing newline is accepted
+                content = f.read().strip()
+            if content in labviewVersions:
                 minLabVIEWVersion = content
             else:
-                raise RuntimeError("Invalid minimum LabVIEW version: " + content)
+                raise RuntimeError(
+                    f"Invalid minimum LabVIEW version in {minVerPath}: '{content}'"
+                    + f" (expected one of {labviewVersions})"
+                )
         depsNames = None
         depsList = None
         vipkgUrls = None

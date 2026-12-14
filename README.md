@@ -100,6 +100,13 @@ This allows the repository containing a library to declare on what it depends,
 rather than needing a global declaration of dependencies. Nested dependencies
 are automatically detected and scheduled appropriately by GoCD.
 
+Libraries are built with LabVIEW `defaultLabVIEWVersion` (in [Constants.py](./scripts/Constants.py)),
+unless a `<libraryName>.min_lv_version` file containing one of the `labviewVersions` (e.g. `2021`)
+is found in the repository. A library is also built in the newest version used by any of its
+dependencies, since a PPL cannot be loaded by an older LabVIEW.
+To add a LabVIEW version, append it to `labviewVersions` and create GoCD elastic profiles named
+`labview_<version>_x86`, `labview_<version>_x64` and `labview_<version>_x86_crio` for its images.
+
 ## Testing a configuration file
 
 GoCD has an offline tool that can be used to test the validity of a "config-repo" file,
