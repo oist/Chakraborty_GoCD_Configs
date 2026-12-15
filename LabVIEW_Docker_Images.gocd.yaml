@@ -1,0 +1,113 @@
+format_version: 10
+# Builds the LabVIEW Docker images used by the elastic agents, pushes them to the private registry, and (after manual
+# approval) points the elastic agent profiles at the new tag.
+pipelines:
+  LabVIEW_Docker_Images:
+    group: LabVIEW_Images
+    label_template: ${COUNT}
+    lock_behavior: none
+    display_order: -1
+    # Monthly, after Microsoft's servercore update on the second Tuesday (always between the 8th and the 14th).
+    # Quartz cron syntax: second minute hour day-of-month month day-of-week.
+    timer:
+      spec: '0 0 2 20 * ?'
+      only_on_changes: false
+    environment_variables:
+      DOCKER_HOST: npipe:////./pipe/dockerDesktopWindowsEngine
+      REGISTRY: fmu.unit.oist.jp
+      BASE_OS: ltsc2019
+    materials:
+      dockerfiles:
+        git: git@github.com:oist/LabVIEW_Dockerfiles
+        branch: main
+        shallow_clone: true
+        # Also triggers on changes to the Dockerfiles and scripts (not documentation).
+        auto_update: true
+        blacklist:
+        - '**/*.md'
+        - readme_content/**/*
+        # Checked out into a subfolder, so the files written by the job are outside the repository.
+        destination: LabVIEW_Dockerfiles
+    stages:
+    - build_push:
+        fetch_materials: true
+        clean_workspace: true
+        keep_artifacts: false
+        approval:
+          type: success
+          allow_only_on_success: false
+        jobs:
+          build_push:
+            # A full build takes a long time: never time out.
+            timeout: 0
+            resources:
+            - docker-windows
+            environment_variables:
+              LABVIEW_SERIAL_NUMBER: '{{SECRET:[secrets.json][labview_serial_number]}}'
+              LABVIEW_SERIAL_2019: '{{SECRET:[secrets.json][labview_serial_2019]}}'
+              LABVIEW_SERIAL_2021: '{{SECRET:[secrets.json][labview_serial_2021]}}'
+              REGISTRY_USER: '{{SECRET:[secrets.json][registry_user]}}'
+              REGISTRY_PASSWORD: '{{SECRET:[secrets.json][registry_password]}}'
+            tasks:
+            - exec:
+                run_if: passed
+                command: pwsh
+                arguments:
+                - -NoProfile
+                - -NonInteractive
+                - -File
+                - LabVIEW_Dockerfiles/gocd/Build-ImagesForGoCD.ps1
+                - -ManifestPath
+                - images.json
+                on_cancel:
+                  exec:
+                    command: pwsh
+                    arguments:
+                    - -NoProfile
+                    - -NonInteractive
+                    - -File
+                    - LabVIEW_Dockerfiles/gocd/Build-ImagesForGoCD.ps1
+                    - -LogoutOnly
+            artifacts:
+            - build:
+                source: images.json
+                destination: images
+            - build:
+                source: LabVIEW_Dockerfiles/logs/*.log
+                destination: logs
+    - switch_profiles:
+        fetch_materials: true
+        clean_workspace: true
+        approval:
+          type: manual
+        jobs:
+          switch_profiles:
+            timeout: 10
+            resources:
+            - docker-windows
+            environment_variables:
+              GOCD_API_TOKEN: '{{SECRET:[secrets.json][gocd_api_token]}}'
+            tasks:
+            - fetch:
+                run_if: passed
+                stage: build_push
+                job: build_push
+                source: images/images.json
+                destination: .
+                is_file: 'yes'
+            - exec:
+                run_if: passed
+                command: pwsh
+                arguments:
+                - -NoProfile
+                - -NonInteractive
+                - -File
+                - LabVIEW_Dockerfiles/gocd/Switch-ElasticProfiles.ps1
+                - -ManifestPath
+                - images.json
+                - -BackupPath
+                - profiles_before.json
+            artifacts:
+            - build:
+                source: profiles_before.json
+                destination: profiles
